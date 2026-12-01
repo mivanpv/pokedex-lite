@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+*.local
+.vite
+npm-debug.log*
+cypress/screenshots
+cypress/videos
+cypress/downloads
