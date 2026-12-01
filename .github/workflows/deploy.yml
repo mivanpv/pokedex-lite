@@ -26,7 +26,24 @@ jobs:
       - run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: 0
-      - run: npm test
+      - name: Pruebas con cobertura
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run coverage | tee coverage-output.txt
+          {
+            echo '## Cobertura de código'
+            echo '```'
+            sed 's/\x1b\[[0-9;]*m//g' coverage-output.txt | sed -n '/% Coverage report/,$p'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Subir reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 14
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
