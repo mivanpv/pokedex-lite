@@ -194,10 +194,14 @@ export function registrarApi(): void {
   });
 }
 
-/** Hace que la siguiente petición del índice falle por red (para probar "Reintentar"). */
+/**
+ * Hace que la siguiente petición del índice responda 503 (para probar "Reintentar").
+ * No se usa forceNetworkError: Chromium reintenta solo un GET con la conexión cortada y
+ * ese reintento ya cae en la respuesta normal, así que el error nunca se vería.
+ */
 export function fallarIndiceUnaVez(): void {
   cy.intercept(
     { hostname: HOST, pathname: '/api/v2/pokemon-species', query: { limit: '1025' }, times: 1 },
-    { forceNetworkError: true },
+    { statusCode: 503, body: 'Service Unavailable' },
   ).as('indiceFallido');
 }

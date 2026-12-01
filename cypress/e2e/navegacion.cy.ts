@@ -15,6 +15,8 @@ describe('Navegación', () => {
 
   it('al volver restaura las tarjetas cargadas y la posición del scroll', () => {
     cy.visit('/');
+    cy.contains('60 Pokémon'); // esperar el listado real antes de hacer scroll
+    tarjetas().should('have.length', 24);
     cy.scrollTo('bottom');
     tarjetas().should('have.length', 48);
 
@@ -22,7 +24,8 @@ describe('Navegación', () => {
     cy.get('h1').should('have.text', 'Especie-40');
 
     cy.contains('a', 'Volver al listado').click();
-    tarjetas().should('have.length', 48);
+    // Al bajar hasta #0040 el scroll infinito puede cargar el tercer lote (60); se restaura lo que hubiera.
+    tarjetas().should('have.length.at.least', 48);
     cy.window().its('scrollY').should('be.greaterThan', 0);
     cy.contains('a', '#0040').should('be.visible');
   });

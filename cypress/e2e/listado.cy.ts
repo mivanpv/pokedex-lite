@@ -50,7 +50,8 @@ describe('Listado', () => {
   it('muestra el error y se recupera con Reintentar', () => {
     fallarIndiceUnaVez();
     cy.visit('/');
-    cy.get('[role=alert]').should('contain', 'No se pudo conectar con PokéAPI');
+    cy.wait('@indiceFallido');
+    cy.get('[role=alert]').should('contain', 'PokéAPI respondió con un error (503).');
     cy.contains('button', 'Reintentar').click();
     cy.contains(`${TOTAL} Pokémon`);
     cy.get('[role=alert]').should('not.exist');
